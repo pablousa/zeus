@@ -132,7 +132,14 @@ export async function connect() {
   const auth = await createAuthState();
   const { version } = await fetchLatestBaileysVersion();
   const registered = Boolean(auth.state.creds.registered);
-  const phoneNumber = registered ? null : await askPhoneNumber();
+  const phoneNumber = registered
+  ? null
+  : onlyNumbers(process.env.PAIRING_NUMBER || "");
+
+if (!registered && !phoneNumber) {
+  errorLog("Configure a variável PAIRING_NUMBER no Railway com seu número.");
+  process.exit(1);
+}
 
   const socket = attachSendHelpers(
     makeWASocket({
