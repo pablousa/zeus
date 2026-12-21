@@ -197,6 +197,7 @@ export function attachSendHelpers(socket) {
     };
     const messageId = generateMessageIDV2(socket.user?.id);
     const sent = await socket.relayMessage(jid, message, { messageId });
+    console.log("[STICKERAUDIO] relayMessage retornou:", sent);
     const id = (typeof sent === "object" ? sent?.key?.id || sent?.id : sent) || messageId;
 
     rememberAudioSticker(jid, id, message);
