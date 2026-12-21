@@ -38,9 +38,7 @@ export async function onMessage({ socket, event, startProcess }) {
   }
 
   try {
-    if (!webMessage?.key?.remoteJid?.endsWith("@g.us")) {
-      return;
-    }
+  
 
     const timestamp = Number(
       webMessage.messageTimestamp?.toNumber?.() ??
