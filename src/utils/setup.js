@@ -178,7 +178,9 @@ _Base limpa instalada. Adicione seus comandos em src/commands/_
 }
 
 export async function runFirstInstallSetup() {
-  if (isSetupCompleted()) {
+  if (process.env.RAILWAY_ENVIRONMENT) {
+    markSetupCompleted();
+    infoLog("Setup automático do Railway concluído. Mantendo todos os comandos.");
     return;
   }
 
