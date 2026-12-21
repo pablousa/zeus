@@ -144,73 +144,21 @@ export function attachSendHelpers(socket) {
     return sendMessage(jid, payload, options);
   };
 
-  socket.sendAudioSticker = async (jid, sticker, audio) => {
+   socket.sendAudioSticker = async (jid, sticker, audio) => {
     const [stickerMedia, sound] = await Promise.all([
       mediaBuffer(sticker, "sticker"),
       mediaBuffer(audio, "audio"),
     ]);
-    // A Baileys sobe as duas mídias juntas; guarda qual upload falhou para o
-    // sticker-audio reduzir só ela.
-    let failedMedia;
-    const upload = async (filePath, options) => {
-      try {
-        return await socket.waUploadToServer(filePath, options);
-      } catch (error) {
-        failedMedia ??= options.mediaType === "audio" ? "ptt" : "sticker";
-        throw error;
-      }
-    };
-    let content;
-    try {
-      content = await generateWAMessageContent({ sticker: stickerMedia, sound }, { upload, jid });
-    } catch (error) {
-      const message = String(error?.message || error || "");
-      if (message.includes("larger than 1 MB")) {
-        throw new AudioStickerUploadTooLargeError("ptt");
-      }
-      if (failedMedia && message.includes("413")) {
-        throw new AudioStickerUploadTooLargeError(failedMedia);
-      }
-      throw error;
-    }
 
-    // A Baileys monta e sobe a figurinha com áudio (wrapper 134, isAnimated,
-    // messageSecret). iOS e Web só tocam com o áudio marcado como da figurinha
-    // (ptt: false), duração, waveform, a hora do envio e os indicadores de tipo.
-    const { stickerMessage } = content.audioStickerMessage.message;
-    Object.assign(stickerMessage, {
-      stickerSentTs: Date.now(),
-      isAvatar: false,
-      isAiSticker: false,
-      isLottie: false,
-      ...(await stickerSize(stickerMedia)),
+    const sent = await socket.sendMessage(jid, {
+      sticker: stickerMedia,
+      sound,
     });
-    Object.assign(stickerMessage.audioMessage, {
-      ptt: false,
-      ...(await getAudioInfo(sound).catch(() => ({}))),
-    });
-    // O Web precisa da figurinha também no campo principal; Android e iPhone leem o 134.
-    const message = {
-      stickerMessage,
-      audioStickerMessage: content.audioStickerMessage,
-      messageContextInfo: content.messageContextInfo,
-    };
-    const messageId = generateMessageIDV2(socket.user?.id);
-    const sent = await socket.relayMessage(jid, message, { messageId });
-    console.log("[STICKERAUDIO] Conteúdo enviado:", JSON.stringify(message, null, 2));
-    const id = (typeof sent === "object" ? sent?.key?.id || sent?.id : sent) || messageId;
 
-    rememberAudioSticker(jid, id, message);
+    console.log("[STICKERAUDIO] Envio nativo:", sent);
 
-    return {
-      key: {
-        remoteJid: jid,
-        fromMe: true,
-        id,
-      },
-    };
+    return sent;
   };
-
   return socket;
 }
 
