@@ -3,6 +3,7 @@
  */
 import { PREFIX } from "../../../config.js";
 import { WarningError } from "../../../errors/index.js";
+import { onlyNumbers } from "../../../utils/index.js";
 import { formatMoney, getEconomyLeaderboard } from "../../../utils/economy.js";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -31,14 +32,17 @@ export default {
       return;
     }
 
+    // Marca a pessoa (@) em vez de depender do nome salvo:
+    // assim aparece o nome de verdade mesmo se ela nunca usou a economia.
     const lines = ranking.map(
       (entry, index) =>
-        `${MEDALS[index] || `${index + 1}º`} *${entry.name}* — ${formatMoney(entry.total)}`,
+        `${MEDALS[index] || `${index + 1}º`} @${onlyNumbers(entry.userLid)} — ${formatMoney(entry.total)}`,
     );
 
     await sendReply(
       `🏆 *Os mais ricos do grupo*\n\n${lines.join("\n")}\n\n` +
         `💡 Quer subir no ranking? ${PREFIX}daily todo dia + ${PREFIX}work`,
+      ranking.map((entry) => entry.userLid),
     );
   },
 };

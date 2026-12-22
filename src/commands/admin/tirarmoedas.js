@@ -20,13 +20,20 @@ export default {
   /**
    * @param {CommandHandleProps} props
    */
-  handle: async ({ remoteJid, isGroup, fullArgs, isReply, replyLid, sendReply }) => {
+  handle: async ({ remoteJid, isGroup, fullArgs, isReply, replyLid, userLid, sendReply }) => {
     if (!isGroup) {
       throw new WarningError("🪙 A economia só funciona dentro de um grupo!");
     }
 
     const tokens = String(fullArgs || "").trim().split(/\s+/).filter(Boolean);
     let targetLid = isReply ? replyLid : null;
+    // "eu"/"mim" = o próprio admin; só o valor também é pra ele mesmo.
+    if (!targetLid && tokens.length && /^(eu|mim)$/i.test(tokens[0])) {
+      targetLid = userLid;
+      tokens.shift();
+    } else if (!targetLid && tokens.length === 1 && /^\d/.test(tokens[0])) {
+      targetLid = userLid;
+    }
     if (!targetLid && tokens.length && /\d{5,}/.test(tokens[0])) {
       targetLid = `${onlyNumbers(tokens.shift())}@lid`;
     } else if (targetLid && tokens.length && /\d{5,}/.test(tokens[0])) {
@@ -41,7 +48,7 @@ export default {
         `🪙 Como retirar moedas (só admin):\n\n` +
           `👉 ${PREFIX}tirarmoedas @usuario 1000\n` +
           `👉 ${PREFIX}tirarmoedas @usuario tudo\n\n` +
-          `💡 Sai primeiro da carteira, depois do banco.`,
+          `💡 Pra você mesmo: ${PREFIX}tirarmoedas eu 1000 ou só ${PREFIX}tirarmoedas 1000`,
       );
     }
     if (amount > total) {
