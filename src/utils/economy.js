@@ -323,22 +323,35 @@ export function deleteRole(groupId, name) {
   delete economy[groupId].roles[key];
   // Tira o cargo de quem tinha ele.
   for (const account of Object.values(economy[groupId].members || {})) {
-    if (account.role === key) {
-      delete account.role;
-    }
+    account.roles = getAccountRoleKeys(account).filter((k) => k !== key);
+    delete account.role;
   }
   writeEconomy(economy);
   return removed;
 }
 
-export function getRoleOf(groupId, account) {
-  if (!account?.role) {
-    return null;
+export function getAccountRoleKeys(account) {
+  const keys = Array.isArray(account?.roles) ? [...account.roles] : [];
+  if (account?.role && !keys.includes(account.role)) {
+    keys.push(account.role);
   }
-  return getRoles(groupId)[account.role] || null;
+  return keys;
+}
+
+export function getRolesOf(groupId, account) {
+  const roles = getRoles(groupId);
+  return getAccountRoleKeys(account)
+    .map((key) => roles[key])
+    .filter(Boolean);
+}
+
+export function getRoleOf(groupId, account) {
+  return getRolesOf(groupId, account)[0] || null;
 }
 
 export function countRoleMembers(groupId, key) {
   const members = readEconomy()[groupId]?.members || {};
-  return Object.values(members).filter((account) => account.role === key).length;
+  return Object.values(members).filter((account) =>
+    getAccountRoleKeys(account).includes(key),
+  ).length;
 }

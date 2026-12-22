@@ -1,0 +1,51 @@
+/**
+ * 🪙 /addmoedas — admin coloca moedas na carteira de alguém.
+ * Exemplo: /addmoedas @usuario 1000
+ */
+import { PREFIX } from "../../config.js";
+import { WarningError } from "../../errors/index.js";
+import { onlyNumbers } from "../../utils/index.js";
+import { formatMoney, parseAmount, updateAccount } from "../../utils/economy.js";
+
+export default {
+  name: "addmoedas",
+  description: "🪙 Admin coloca moedas para uma pessoa.",
+  commands: ["addmoedas", "addcoins", "darmoedas"],
+  usage: `${PREFIX}addmoedas @usuario 1000`,
+  /**
+   * @param {CommandHandleProps} props
+   */
+  handle: async ({ remoteJid, isGroup, fullArgs, isReply, replyLid, sendReply }) => {
+    if (!isGroup) {
+      throw new WarningError("🪙 A economia só funciona dentro de um grupo!");
+    }
+
+    const tokens = String(fullArgs || "").trim().split(/\s+/).filter(Boolean);
+    let targetLid = isReply ? replyLid : null;
+    if (!targetLid && tokens.length && /\d{5,}/.test(tokens[0])) {
+      targetLid = `${onlyNumbers(tokens.shift())}@lid`;
+    } else if (targetLid && tokens.length && /\d{5,}/.test(tokens[0])) {
+      tokens.shift();
+    }
+
+    const amount = parseAmount(tokens[0], Number.MAX_SAFE_INTEGER);
+    if (!targetLid || !amount || amount <= 0) {
+      throw new WarningError(
+        `🪙 Como colocar moedas (só admin):\n\n` +
+          `👉 ${PREFIX}addmoedas @usuario 1000\n\n` +
+          `💡 As moedas caem na carteira da pessoa.`,
+      );
+    }
+
+    const updated = updateAccount(remoteJid, targetLid, (acc) => {
+      acc.cash += amount;
+    });
+
+    await sendReply(
+      `🪙 @${onlyNumbers(targetLid)} recebeu *${formatMoney(amount)}* do admin!\n\n` +
+        `💵 Carteira: ${formatMoney(updated.cash)}\n` +
+        `🏦 Banco: ${formatMoney(updated.bank)}`,
+      [targetLid],
+    );
+  },
+};

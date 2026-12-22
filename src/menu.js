@@ -108,6 +108,8 @@ export function adminMenuMessage(groupJid) {
 ▢ • ${prefix}removercargo @usuario
 ▢ • ${prefix}apagarcargo Rei do Grupo
 ▢ • ${prefix}cargos — lista de cargos
+▢ • ${prefix}addmoedas @usuario 1000
+▢ • ${prefix}tirarmoedas @usuario 1000
 ▢
 ╰━━─「🎖️」─━━
 

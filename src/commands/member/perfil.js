@@ -17,7 +17,7 @@ import {
   formatMoney,
   getAccount,
   getEconomyLeaderboard,
-  getRoleOf,
+  getRolesOf,
 } from "../../utils/economy.js";
 
 export default {
@@ -66,7 +66,7 @@ export default {
         targetLid,
         targetLid === userLid ? webMessage?.pushName : "",
       );
-      const role = getRoleOf(remoteJid, account);
+      const personRoles = getRolesOf(remoteJid, account);
       const total = (account.cash || 0) + (account.bank || 0);
 
       const leaderboard = getEconomyLeaderboard(remoteJid, 1000);
@@ -93,7 +93,11 @@ export default {
       const mensagem =
         `👤 *PERFIL* — @${onlyNumbers(targetLid)}\n` +
         `━━━━━━━━━━━━━━━━━━\n` +
-        (role ? `🎖️ *Cargo:* ${role.emoji} ${role.name}\n` : "") +
+        (personRoles.length
+          ? `🎖️ *Cargos:*\n` +
+            personRoles.map((r) => `   ${r.emoji} ${r.name}`).join("\n") +
+            `\n`
+          : "") +
         `🏷️ *No grupo:* ${groupRole}\n\n` +
         `💵 *Carteira:* ${formatMoney(account.cash)}\n` +
         `🏦 *Banco:* ${formatMoney(account.bank)}\n` +

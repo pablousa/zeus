@@ -6,6 +6,7 @@ import { PREFIX } from "../../config.js";
 import { WarningError } from "../../errors/index.js";
 import { onlyNumbers } from "../../utils/index.js";
 import {
+  getAccountRoleKeys,
   getRoles,
   normalizeRoleKey,
   updateAccount,
@@ -54,13 +55,25 @@ export default {
       );
     }
 
+    let alreadyHad = false;
     updateAccount(remoteJid, targetLid, (acc) => {
-      acc.role = key;
+      const keys = getAccountRoleKeys(acc);
+      alreadyHad = keys.includes(key);
+      if (!alreadyHad) {
+        keys.push(key);
+      }
+      acc.roles = keys;
+      delete acc.role;
     });
+    if (alreadyHad) {
+      throw new WarningError(
+        `🤔 @${onlyNumbers(targetLid)} já tem o cargo ${role.emoji} *${role.name}*!`,
+      );
+    }
 
     await sendReply(
       `🎉 @${onlyNumbers(targetLid)} agora é ${role.emoji} *${role.name}*!\n\n` +
-        `👤 O cargo aparece no ${PREFIX}perfil dele.`,
+        `👤 Todos os cargos dele aparecem no ${PREFIX}perfil.`,
       [targetLid],
     );
   },
