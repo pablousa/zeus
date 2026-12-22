@@ -281,3 +281,64 @@ export function clearChallenge(groupId, targetLid) {
     writeEconomy(economy);
   }
 }
+
+/**
+ * 🎖️ CARGOS do grupo (criados pelos admins, aparecem no /perfil).
+ * Ficam salvos por grupo: economy[grupo].roles = { chave: { name, emoji } }
+ * e cada conta guarda account.role = chave do cargo.
+ */
+export function normalizeRoleKey(name) {
+  return String(name || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+export function getRoles(groupId) {
+  return readEconomy()[groupId]?.roles || {};
+}
+
+export function createRole(groupId, name, emoji = "🎖️") {
+  const economy = readEconomy();
+  economy[groupId] ||= { members: {} };
+  economy[groupId].roles ||= {};
+  const key = normalizeRoleKey(name);
+  if (economy[groupId].roles[key]) {
+    return null; // já existe
+  }
+  economy[groupId].roles[key] = { name: name.trim(), emoji };
+  writeEconomy(economy);
+  return economy[groupId].roles[key];
+}
+
+export function deleteRole(groupId, name) {
+  const economy = readEconomy();
+  const key = normalizeRoleKey(name);
+  if (!economy[groupId]?.roles?.[key]) {
+    return null;
+  }
+  const removed = economy[groupId].roles[key];
+  delete economy[groupId].roles[key];
+  // Tira o cargo de quem tinha ele.
+  for (const account of Object.values(economy[groupId].members || {})) {
+    if (account.role === key) {
+      delete account.role;
+    }
+  }
+  writeEconomy(economy);
+  return removed;
+}
+
+export function getRoleOf(groupId, account) {
+  if (!account?.role) {
+    return null;
+  }
+  return getRoles(groupId)[account.role] || null;
+}
+
+export function countRoleMembers(groupId, key) {
+  const members = readEconomy()[groupId]?.members || {};
+  return Object.values(members).filter((account) => account.role === key).length;
+}

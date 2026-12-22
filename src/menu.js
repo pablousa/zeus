@@ -48,7 +48,8 @@ export function menuMessage(groupJid) {
 ╭━━⪩ 🚀 PRINCIPAL ⪨━━
 ▢
 ▢ • ${prefix}sticker — fazer figurinha
-▢ • ${prefix}perfil — seu perfil
+▢ • ${prefix}perfil — seu perfil e cargo
+▢ • ${prefix}cargos — cargos do grupo
 ▢ • ${prefix}level — seu nível
 ▢ • ${prefix}rank — ranking de XP
 ▢ • ${prefix}ping — velocidade do bot
@@ -99,6 +100,16 @@ export function adminMenuMessage(groupJid) {
 ▢ • ${prefix}tema
 ▢
 ╰━━─「🌌」─━━
+
+╭━━⪩ 🎖️ CARGOS ⪨━━
+▢
+▢ • ${prefix}criarcargo 👑 Rei do Grupo
+▢ • ${prefix}darcargo @usuario Rei do Grupo
+▢ • ${prefix}removercargo @usuario
+▢ • ${prefix}apagarcargo Rei do Grupo
+▢ • ${prefix}cargos — lista de cargos
+▢
+╰━━─「🎖️」─━━
 
 ╭━━⪩ ADMINS ⪨━━
 ▢
