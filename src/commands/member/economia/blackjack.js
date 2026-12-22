@@ -12,6 +12,7 @@ import {
   getAccount,
   parseAmount,
   updateAccount,
+  MIN_BET,
 } from "../../../utils/economy.js";
 import { blackjackValue, createDeck } from "../../../utils/games.js";
 
@@ -44,6 +45,12 @@ export default {
           `👉 ${PREFIX}bj 500 — aposta 500 moedas\n` +
           `👉 ${PREFIX}bj metade — aposta metade da carteira\n\n` +
           `💡 Chegue perto de 21 sem passar. Blackjack paga 2,5x!`,
+      );
+    }
+    if (bet < MIN_BET) {
+      throw new WarningError(
+        `🎲 A aposta mínima é de *${formatMoney(MIN_BET)}*!\n\n` +
+          `💡 Aposte ${formatMoney(MIN_BET)} ou mais para jogar.`,
       );
     }
     if (bet > account.cash) {

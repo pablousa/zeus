@@ -1,7 +1,5 @@
 /**
- * Menu do bot
- *
- * @author Dev Gui
+ * Menu do bot — versão resumida do Zeus Bot ⚡
  */
 import pkg from "../package.json" with { type: "json" };
 import { BOT_NAME } from "./config.js";
@@ -11,9 +9,8 @@ import { readMore } from "./utils/index.js";
 function menuHeader(prefix) {
   const date = new Date();
 
-  return `╭━━⪩ BEM VINDO! ⪨━━${readMore()}
+  return `╭━━⪩ ⚡ ${BOT_NAME} ⚡ ⪨━━${readMore()}
 ▢
-▢ • ${BOT_NAME}
 ▢ • Data: ${date.toLocaleDateString("pt-br")}
 ▢ • Hora: ${date.toLocaleTimeString("pt-br")}
 ▢ • Prefixo: ${prefix}
@@ -27,126 +24,60 @@ export function menuMessage(groupJid) {
 
   return `${menuHeader(prefix)}
 
-╭━━⪩ ADMINISTRATIVO ⪨━━
+╭━━⪩ 💰 ECONOMIA ⪨━━
 ▢
-▢ • ${prefix}menuadmin
+▢ • ${prefix}eco — menu completo da economia
+▢ • ${prefix}dia — recompensa diária
+▢ • ${prefix}bal — seu saldo
+▢ • ${prefix}wrk — trabalhar e ganhar moedas
+▢ • ${prefix}loja — comprar itens
+▢ • ${prefix}lb — ranking dos mais ricos
 ▢
-╰━━─「🛡️」─━━
+╰━━─「🪙」─━━
 
-╭━━⪩ PRINCIPAL ⪨━━
+╭━━⪩ 🎲 JOGOS ⪨━━
 ▢
-▢ • ${prefix}attp
-▢ • ${prefix}brat
-▢ • ${prefix}bratvid
-▢ • ${prefix}cep
-▢ • ${prefix}exemplosdemensagens
-▢ • ${prefix}fakechat
-▢ • ${prefix}gerarlink
-▢ • ${prefix}info
-▢ • ${prefix}level
-▢ • ${prefix}meulid
-▢ • ${prefix}perfil
-▢ • ${prefix}ping
-▢ • ${prefix}rank
-▢ • ${prefix}rawmessage
-▢ • ${prefix}rename
-▢ • ${prefix}removebg
-▢ • ${prefix}sticker
-▢ • ${prefix}stickeraudio
-▢ • ${prefix}suporte
-▢ • ${prefix}togif
-▢ • ${prefix}togifaudio
-▢ • ${prefix}toimage
-▢ • ${prefix}tomp3
-▢ • ${prefix}ttp
-▢ • ${prefix}ytsearch
+▢ • ${prefix}bj 500 — blackjack
+▢ • ${prefix}poker @usuario 500
+▢ • ${prefix}rinha @usuario 500
+▢ • ${prefix}roleta 500 vermelho
+▢ • ${prefix}cf 500 cara — cara ou coroa
 ▢
-╰━━─「🚀」─━━
+╰━━─「🎰」─━━
 
-╭━━⪩ DIVERSOS ⪨━━
+╭━━⪩ 🚀 PRINCIPAL ⪨━━
 ▢
-▢ • ${prefix}horoscopo
+▢ • ${prefix}sticker — fazer figurinha
+▢ • ${prefix}perfil — seu perfil
+▢ • ${prefix}level — seu nível
+▢ • ${prefix}rank — ranking de XP
+▢ • ${prefix}ping — velocidade do bot
 ▢
-╰━━─「✨」─━━
+╰━━─「⚡」─━━
 
-╭━━⪩ DOWNLOADS ⪨━━
+╭━━⪩ 🎶 DOWNLOADS ⪨━━
 ▢
-▢ • ${prefix}facebook
-▢ • ${prefix}instagram
-▢ • ${prefix}playaudio
-▢ • ${prefix}playvideo
-▢ • ${prefix}pinterest
-▢ • ${prefix}tiktok
-▢ • ${prefix}tiktokaudio
-▢ • ${prefix}xtwitter
-▢ • ${prefix}ytmp3
-▢ • ${prefix}ytmp4
+▢ • ${prefix}playaudio — baixar música
+▢ • ${prefix}playvideo — baixar vídeo
+▢ • ${prefix}tiktok — baixar do TikTok
+▢ • ${prefix}instagram — baixar do Instagram
 ▢
-╰━━─「🎶」─━━
+╰━━─「📥」─━━
 
-╭━━⪩ BRINCADEIRAS ⪨━━
+╭━━⪩ 🎡 BRINCADEIRAS ⪨━━
 ▢
-▢ • ${prefix}abracar
-▢ • ${prefix}beijar
-▢ • ${prefix}dado
-▢ • ${prefix}jantar
-▢ • ${prefix}lutar
-▢ • ${prefix}matar
-▢ • ${prefix}socar
+▢ • ${prefix}abracar @usuario
+▢ • ${prefix}beijar @usuario
+▢ • ${prefix}lutar @usuario
+▢ • ${prefix}dado — rolar o dado
 ▢
-╰━━─「🎡」─━━
+╰━━─「😄」─━━
 
-╭━━⪩ GAMES ⪨━━
+╭━━⪩ 🛡️ ADMINISTRAÇÃO ⪨━━
 ▢
-▢ • ${prefix}tubes
+▢ • ${prefix}menuadmin — comandos de admin
 ▢
-╰━━─「🎮」─━━
-
-╭━━⪩ IA ⪨━━
-▢
-▢ • ${prefix}claude
-▢ • ${prefix}deepseek
-▢ • ${prefix}deepseek41
-▢ • ${prefix}flux
-▢ • ${prefix}gemini
-▢ • ${prefix}glm
-▢ • ${prefix}gpt56luna
-▢ • ${prefix}gpt5mini
-▢ • ${prefix}gpt6luna
-▢ • ${prefix}hyimage
-▢ • ${prefix}iasticker
-▢ • ${prefix}qwen37
-▢ • ${prefix}qwen38
-▢ • ${prefix}recraft
-▢ • ${prefix}recraftv2
-▢ • ${prefix}transcrever
-▢ • ${prefix}tts
-▢ • ${prefix}vozbobesponja
-▢ • ${prefix}vozbolsonaro
-▢ • ${prefix}vozcapitao
-▢ • ${prefix}vozgoku
-▢ • ${prefix}vozisabela
-▢ • ${prefix}vozlula
-▢ • ${prefix}vozneymar
-▢ • ${prefix}vozpicapau
-▢ • ${prefix}vozsilviosantos
-▢
-╰━━─「🚀」─━━
-
-╭━━⪩ CANVAS ⪨━━
-▢
-▢ • ${prefix}blur
-▢ • ${prefix}bolsonaro
-▢ • ${prefix}cadeia
-▢ • ${prefix}contraste
-▢ • ${prefix}espelhar
-▢ • ${prefix}gray
-▢ • ${prefix}inverter
-▢ • ${prefix}naodeagua
-▢ • ${prefix}pixel
-▢ • ${prefix}rip
-▢
-╰━━─「❇」─━━`;
+╰━━─「👑」─━━`;
 }
 
 export function adminMenuMessage(groupJid) {

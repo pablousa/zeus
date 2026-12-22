@@ -41,6 +41,9 @@ const ECONOMY_FILE = path.join(ECONOMY_DIR, "economy.json");
 export const CURRENCY_EMOJI = "🪙";
 export const CURRENCY_NAME = "moedas";
 
+// 🎲 Aposta mínima em todos os jogos de azar.
+export const MIN_BET = 100;
+
 // ⏳ Cooldowns (tempo de espera entre um uso e outro).
 export const COOLDOWNS = {
   daily: 24 * 60 * 60 * 1000, // 24 horas

@@ -15,6 +15,7 @@ import {
   parseAmount,
   setChallenge,
   updateAccount,
+  MIN_BET,
 } from "./economy.js";
 
 export const CHALLENGE_TTL_MS = 5 * 60 * 1000;

@@ -10,6 +10,7 @@ import {
   getAccount,
   parseAmount,
   updateAccount,
+  MIN_BET,
 } from "../../../utils/economy.js";
 
 export default {
@@ -43,6 +44,12 @@ export default {
     if (!bet || bet <= 0) {
       throw new InvalidParameterError(
         `🪙 Valor inválido!\n\n👉 Exemplo: ${PREFIX}cf 500 cara`,
+      );
+    }
+    if (bet < MIN_BET) {
+      throw new WarningError(
+        `🎲 A aposta mínima é de *${formatMoney(MIN_BET)}*!\n\n` +
+          `💡 Aposte ${formatMoney(MIN_BET)} ou mais para jogar.`,
       );
     }
     if (bet > account.cash) {
