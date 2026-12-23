@@ -28,7 +28,7 @@ export default {
         `• ${PREFIX}rob @usuario — tenta roubar a carteira 🥷\n` +
         `• ${PREFIX}hack @usuario — tenta invadir o banco 💻 (difícil!)\n` +
         `• ${PREFIX}leaderboard (ou ${PREFIX}lb) — os mais ricos 🏆\n\n` +
-        `🎲 *Jogos de azar* (aposta mínima: 🪙100)\n` +
+        `🎲 *Jogos de azar* (aposta de 🪙100 até 🪙100.000)\n` +
         `• ${PREFIX}bj 500 — blackjack 🃏 (${PREFIX}hit/${PREFIX}stand/${PREFIX}double)\n` +
         `• ${PREFIX}poker @usuario 500 — duelo de cartas ♠️\n` +
         `• ${PREFIX}rinha @usuario 500 — rinha de galo 🐓\n` +
@@ -36,6 +36,7 @@ export default {
         `• ${PREFIX}cf 500 cara — cara ou coroa 🪙\n` +
         `• ${PREFIX}aceitar / ${PREFIX}recusar — responder desafio ✅🏃\n\n` +
         `🛒 *Loja*\n` +
+        `• ${PREFIX}loteria — loteria semanal do grupo 🎟️ (bilhete 🪙500, sorteio domingo)\n` +
         `• ${PREFIX}loja — itens que dão vantagem 🔫💻🛡️\n` +
         `• ${PREFIX}inv — seus itens 🎒\n\n` +
         `━━━━━━━━━━━━━━━━━━\n` +

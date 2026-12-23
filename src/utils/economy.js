@@ -43,6 +43,7 @@ export const CURRENCY_NAME = "moedas";
 
 // 🎲 Aposta mínima em todos os jogos de azar.
 export const MIN_BET = 100;
+export const MAX_BET = 100000; // teto de aposta nos jogos
 
 // ⏳ Cooldowns (tempo de espera entre um uso e outro).
 export const COOLDOWNS = {
@@ -211,7 +212,7 @@ export const SHOP_ITEMS = {
   arminha: {
     emoji: "🔫",
     name: "Arminha",
-    price: 5000,
+    price: 3000,
     description: "Chance do /crime sobe de 60% para 75%",
   },
   computador: {
@@ -354,4 +355,78 @@ export function countRoleMembers(groupId, key) {
   return Object.values(members).filter((account) =>
     getAccountRoleKeys(account).includes(key),
   ).length;
+}
+
+// 👑 Títulos de riqueza automáticos (aparecem no /perfil).
+export const WEALTH_TITLES = [
+  { min: 1000000, emoji: "⚡", name: "Lenda do Olimpo" },
+  { min: 500000, emoji: "👑", name: "Rei do Grupo" },
+  { min: 250000, emoji: "💎", name: "Diamante" },
+  { min: 100000, emoji: "🥇", name: "Ouro do Grupo" },
+  { min: 50000, emoji: "🥈", name: "Prata do Grupo" },
+  { min: 10000, emoji: "🥉", name: "Bronze do Grupo" },
+];
+
+export function getWealthTitle(total) {
+  return WEALTH_TITLES.find((title) => total >= title.min) || null;
+}
+
+// 🎟️ Loteria semanal do grupo: bilhete 🪙 500, sorteio domingo 20h,
+// ganhador leva 90% do pote e 10% somem (segura a inflação).
+export const LOTTERY_TICKET_PRICE = 500;
+
+function nextSundayDraw(from = new Date()) {
+  const draw = new Date(from);
+  draw.setHours(20, 0, 0, 0);
+  let add = (7 - draw.getDay()) % 7; // 0 = domingo
+  if (add === 0 && from >= draw) add = 7;
+  draw.setDate(draw.getDate() + add);
+  return draw.getTime();
+}
+
+export function getLottery(groupId) {
+  const data = readEconomy();
+  const group = data[groupId] || {};
+  const lottery = group.lottery || { pot: 0, tickets: {}, endsAt: nextSundayDraw() };
+  return lottery;
+}
+
+export function buyLotteryTickets(groupId, userLid, quantity, name = "") {
+  const data = readEconomy();
+  if (!data[groupId]) data[groupId] = { members: {} };
+  if (!data[groupId].lottery) {
+    data[groupId].lottery = { pot: 0, tickets: {}, endsAt: nextSundayDraw() };
+  }
+  const lottery = data[groupId].lottery;
+  lottery.tickets[userLid] = (lottery.tickets[userLid] || 0) + quantity;
+  lottery.pot += quantity * LOTTERY_TICKET_PRICE;
+  writeEconomy(data);
+  return lottery;
+}
+
+// 🎲 Se o sorteio venceu e tem bilhete, sorteia e zera o pote.
+// Retorna { winnerLid, prize, pot, totalTickets } ou null.
+export function drawLotteryIfDue(groupId) {
+  const data = readEconomy();
+  const lottery = data[groupId]?.lottery;
+  if (!lottery || Date.now() < lottery.endsAt) return null;
+  const entries = Object.entries(lottery.tickets || {}).filter(([, n]) => n > 0);
+  const totalTickets = entries.reduce((sum, [, n]) => sum + n, 0);
+  if (!totalTickets || !lottery.pot) {
+    lottery.endsAt = nextSundayDraw();
+    writeEconomy(data);
+    return null;
+  }
+  let roll = Math.floor(Math.random() * totalTickets);
+  let winnerLid = entries[0][0];
+  for (const [lid, count] of entries) {
+    if (roll < count) { winnerLid = lid; break; }
+    roll -= count;
+  }
+  const pot = lottery.pot;
+  const prize = Math.floor(pot * 0.9);
+  data[groupId].lottery = { pot: 0, tickets: {}, endsAt: nextSundayDraw() };
+  writeEconomy(data);
+  updateAccount(groupId, winnerLid, (acc) => { acc.cash += prize; });
+  return { winnerLid, prize, pot, totalTickets };
 }

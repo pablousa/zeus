@@ -15,6 +15,7 @@ import {
   parseAmount,
   setChallenge,
   updateAccount,
+  MAX_BET,
   MIN_BET,
 } from "./economy.js";
 
@@ -90,6 +91,18 @@ export function createChallenge({
   if (!bet || bet <= 0) {
     throw new InvalidParameterError(
       `${emoji} Valor inválido!\n\n👉 Exemplo: ${PREFIX}${type} @usuario 500`,
+    );
+  }
+  if (bet < MIN_BET) {
+    throw new WarningError(
+      `🎲 A aposta mínima é de *${formatMoney(MIN_BET)}*!\n\n` +
+        `💡 Aposte ${formatMoney(MIN_BET)} ou mais para jogar.`,
+    );
+  }
+  if (bet > MAX_BET) {
+    throw new WarningError(
+      `🎲 A aposta máxima é de *${formatMoney(MAX_BET)}*!\n\n` +
+        `💡 Aposte até ${formatMoney(MAX_BET)} para jogar.`,
     );
   }
   if (bet > account.cash) {

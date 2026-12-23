@@ -12,6 +12,7 @@ import {
   getAccount,
   parseAmount,
   updateAccount,
+  MAX_BET,
   MIN_BET,
 } from "../../../utils/economy.js";
 import { blackjackValue, createDeck } from "../../../utils/games.js";
@@ -51,6 +52,12 @@ export default {
       throw new WarningError(
         `🎲 A aposta mínima é de *${formatMoney(MIN_BET)}*!\n\n` +
           `💡 Aposte ${formatMoney(MIN_BET)} ou mais para jogar.`,
+      );
+    }
+    if (bet > MAX_BET) {
+      throw new WarningError(
+        `🎲 A aposta máxima é de *${formatMoney(MAX_BET)}*!\n\n` +
+          `💡 Aposte até ${formatMoney(MAX_BET)} para jogar.`,
       );
     }
     if (bet > account.cash) {

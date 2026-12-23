@@ -1,8 +1,8 @@
 /**
  * 💻 /hack @usuario — tenta invadir o BANCO de outro jogador.
  * O banco não é 100% seguro, mas é bem mais difícil que a carteira:
- * - Chance base: 10%
- * - Com 💻 Computador da /loja: 25%
+ * - Chance base: 20%
+ * - Com 💻 Computador da /loja: 40%
  * - Se a vítima tiver 🛡️ Antivírus: -10% de chance
  * A cada 4 horas. Se falhar, multa pesada. Dinheiro fictício. 🎮
  */
@@ -63,11 +63,11 @@ export default {
       );
     }
 
-    // 🎯 Chance de sucesso: base 10%, +15% com computador,
+    // 🎯 Chance de sucesso: base 20%, +20% com computador,
     // -10% se a vítima tiver antivírus.
-    let chance = 0.1;
+    let chance = 0.2;
     if (hasItem(account, "computador")) {
-      chance += 0.15;
+      chance += 0.2;
     }
     if (hasItem(target, "antivirus")) {
       chance -= 0.1;
@@ -77,7 +77,7 @@ export default {
     const succeeded = Math.random() < chance;
 
     if (succeeded) {
-      const percent = randomBetween(5, 15);
+      const percent = randomBetween(10, 25);
       const stolen = Math.max(1, Math.floor((target.bank * percent) / 100));
       updateAccount(remoteJid, targetLid, (acc) => {
         acc.bank -= stolen;
@@ -96,7 +96,7 @@ export default {
       return;
     }
 
-    const fine = randomBetween(300, 600);
+    const fine = randomBetween(200, 400);
     const updated = updateAccount(remoteJid, userLid, (acc) => {
       const fromCash = Math.min(acc.cash, fine);
       acc.cash -= fromCash;

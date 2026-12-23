@@ -18,6 +18,7 @@ import {
   getAccount,
   getEconomyLeaderboard,
   getRolesOf,
+  getWealthTitle,
 } from "../../utils/economy.js";
 
 export default {
@@ -88,6 +89,7 @@ export default {
         // Se o level não estiver disponível, o perfil sai sem ele.
       }
 
+      const wealthTitle = getWealthTitle(total);
       const beautyLevel = Math.floor(Math.random() * 100) + 1;
 
       const mensagem =
@@ -98,7 +100,9 @@ export default {
             personRoles.map((r) => `   ${r.emoji} ${r.name}`).join("\n") +
             `\n`
           : "") +
-        `🏷️ *No grupo:* ${groupRole}\n\n` +
+        `🏷️ *No grupo:* ${groupRole}\n` +
+        (wealthTitle ? `👑 *Título:* ${wealthTitle.emoji} ${wealthTitle.name}\n` : "") +
+        `\n` +
         `💵 *Carteira:* ${formatMoney(account.cash)}\n` +
         `🏦 *Banco:* ${formatMoney(account.bank)}\n` +
         `💰 *Total:* ${formatMoney(total)}` +
