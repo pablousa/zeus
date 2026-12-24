@@ -24,14 +24,22 @@ import {
 
 function playRinhaBot(groupId, userLid, bet) {
   const account = getAccount(groupId, userLid);
+  // 🤖 O bot espelha o Galo de briga: sem isso, quem tem o item
+  // venceria ~99% das lutas solo e viraria impressora de moeda.
+  const temGalo = hasItem(account, "galo");
   const fighters = [
     {
       name: `@${onlyNumbers(userLid)}`,
       icon: "🐓",
-      maxHp: hasItem(account, "galo") ? 130 : 100,
-      bonusDamage: hasItem(account, "galo") ? 5 : 0,
+      maxHp: temGalo ? 130 : 100,
+      bonusDamage: temGalo ? 5 : 0,
     },
-    { name: "Zeus Bot", icon: "🤖🐔", maxHp: 100, bonusDamage: 0 },
+    {
+      name: temGalo ? "Zeus Bot (campeão)" : "Zeus Bot",
+      icon: "🤖🐔",
+      maxHp: temGalo ? 130 : 100,
+      bonusDamage: temGalo ? 5 : 0,
+    },
   ];
   fighters[0].hp = fighters[0].maxHp;
   fighters[1].hp = fighters[1].maxHp;
@@ -68,11 +76,12 @@ function playRinhaBot(groupId, userLid, bet) {
   const after = getAccount(groupId, userLid);
   return (
     `🐓 *RINHA DE GALO vs ZEUS BOT* 🤖 — aposta de ${formatMoney(bet)}\n` +
+    (temGalo ? `🤖 O Zeus Bot viu seu Galo de briga e trouxe o campeão dele! 🐓👑\n` : "") +
     `━━━━━━━━━━━━━━━━━━\n` +
     rounds.join("\n") +
     `\n━━━━━━━━━━━━━━━━━━\n` +
     `🐓 @${onlyNumbers(userLid)}: ${bar(fighters[0])} ${fighters[0].hp} ❤️\n` +
-    `🤖🐔 Zeus Bot: ${bar(fighters[1])} ${fighters[1].hp} ❤️\n\n` +
+    `🤖🐔 ${fighters[1].name}: ${bar(fighters[1])} ${fighters[1].hp} ❤️\n\n` +
     (playerWon
       ? `🏆 *Você venceu e ganhou ${formatMoney(bet * 2)}!* 🎉`
       : `💀 O galo do Zeus Bot venceu... você perdeu ${formatMoney(bet)}.`) +
