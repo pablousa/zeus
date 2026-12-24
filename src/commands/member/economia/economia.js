@@ -31,7 +31,7 @@ export default {
         `🎲 *Jogos de azar* (aposta de 🪙100 até 🪙100.000)\n` +
         `• ${PREFIX}bj 500 — blackjack 🃏 (${PREFIX}hit/${PREFIX}stand/${PREFIX}double)\n` +
         `• ${PREFIX}poker @usuario 500 — duelo de cartas ♠️\n` +
-        `• ${PREFIX}rinha @usuario 500 — rinha de galo 🐓\n` +
+        `• ${PREFIX}rinha @usuario 500 — rinha de galo 🐓 (ou ${PREFIX}rinha bot 500 pra lutar sozinho 🤖)\n` +
         `• ${PREFIX}roleta 500 vermelho — roleta 🎡\n` +
         `• ${PREFIX}cf 500 cara — cara ou coroa 🪙\n` +
         `• ${PREFIX}aceitar / ${PREFIX}recusar — responder desafio ✅🏃\n\n` +
