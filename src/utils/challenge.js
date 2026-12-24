@@ -32,9 +32,10 @@ export function parseChallengeArgs({ args, fullArgs, isReply, replyLid, emoji, e
 
   for (const token of tokens) {
     const digits = onlyNumbers(token);
-    if (!targetLid && digits.length >= 10 && !/^\d+$/.test(token.replace("@", ""))) {
+    // Menção chega como @<numero longo>: isso é a pessoa, não o valor.
+    if (!targetLid && token.startsWith("@") && digits.length >= 10) {
       targetLid = `${digits}@lid`;
-    } else if (!amountToken) {
+    } else if (!amountToken && (/^\d+$/.test(token) || ["tudo", "all", "metade", "half"].includes(token.toLowerCase()))) {
       amountToken = token.toLowerCase();
     }
   }
