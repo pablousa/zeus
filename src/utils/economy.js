@@ -119,10 +119,28 @@ export function updateAccount(groupId, userLid, updater, name = "") {
   if (name) {
     account.name = name;
   }
+  const beforeTotal = (account.cash || 0) + (account.bank || 0);
   updater(account);
   // Nunca deixa saldo negativo.
   account.cash = Math.max(0, Math.floor(account.cash) || 0);
   account.bank = Math.max(0, Math.floor(account.bank) || 0);
+  // 📋 Log da economia: registra toda movimentação de moeda.
+  const delta = account.cash + account.bank - beforeTotal;
+  if (delta !== 0) {
+    economy[groupId].logs ||= [];
+    economy[groupId].logs.push({
+      at: Date.now(),
+      userLid,
+      delta,
+      cash: account.cash,
+      bank: account.bank,
+    });
+    // Guarda só os últimos 30 dias (e no máximo 2000 registros).
+    const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    economy[groupId].logs = economy[groupId].logs
+      .filter((entry) => entry.at >= cutoff)
+      .slice(-2000);
+  }
   writeEconomy(economy);
   return account;
 }
@@ -429,4 +447,13 @@ export function drawLotteryIfDue(groupId) {
   writeEconomy(data);
   updateAccount(groupId, winnerLid, (acc) => { acc.cash += prize; });
   return { winnerLid, prize, pot, totalTickets };
+}
+
+// 📋 Últimas movimentações de moeda do grupo (mais recentes primeiro).
+export function getEconomyLogs(groupId, { userLid = null, limit = 20 } = {}) {
+  const logs = readEconomy()[groupId]?.logs || [];
+  return logs
+    .filter((entry) => !userLid || entry.userLid === userLid)
+    .slice(-limit)
+    .reverse();
 }
