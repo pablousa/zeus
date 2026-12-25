@@ -53,6 +53,7 @@ export default {
       const myTickets = lottery.tickets[userLid] || 0;
       const totalTickets = Object.values(lottery.tickets).reduce((s, n) => s + n, 0);
       const drawDate = new Date(lottery.endsAt).toLocaleString("pt-BR", {
+        timeZone: "America/Sao_Paulo",
         weekday: "long",
         day: "2-digit",
         month: "2-digit",

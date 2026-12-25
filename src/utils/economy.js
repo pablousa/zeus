@@ -393,20 +393,67 @@ export function getWealthTitle(total) {
 // ganhador leva 90% do pote e 10% somem (segura a inflação).
 export const LOTTERY_TICKET_PRICE = 500;
 
+// 🕗 Domingo 20h no horário de Maceió, independente do relógio
+// do servidor (Railway roda em UTC, 3h na frente).
+function partsInSP(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const out = {};
+  for (const part of parts) out[part.type] = part.value;
+  return out;
+}
+
+function spWallToUtc(year, month, day, hour) {
+  let guess = Date.UTC(year, month - 1, day, hour, 0, 0);
+  for (let i = 0; i < 2; i++) {
+    const seenParts = partsInSP(new Date(guess));
+    const seen = Date.UTC(
+      +seenParts.year,
+      +seenParts.month - 1,
+      +seenParts.day,
+      +seenParts.hour,
+      +seenParts.minute,
+      +seenParts.second,
+    );
+    guess += Date.UTC(year, month - 1, day, hour, 0, 0) - seen;
+  }
+  return guess;
+}
+
 function nextSundayDraw(from = new Date()) {
-  const draw = new Date(from);
-  draw.setHours(20, 0, 0, 0);
-  let add = (7 - draw.getDay()) % 7; // 0 = domingo
-  if (add === 0 && from >= draw) add = 7;
-  draw.setDate(draw.getDate() + add);
-  return draw.getTime();
+  const now = partsInSP(from);
+  const dayOfWeek = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[now.weekday];
+  const add = (7 - dayOfWeek) % 7;
+  let timestamp = spWallToUtc(+now.year, +now.month, +now.day + add, 20);
+  if (timestamp <= from.getTime()) {
+    timestamp = spWallToUtc(+now.year, +now.month, +now.day + add + 7, 20);
+  }
+  return timestamp;
+}
+
+// Corrige o horário de uma loteria já salva (criada antes do ajuste
+// de fuso) sem mexer em pote nem bilhetes.
+function normalizeLotteryEndsAt(lottery) {
+  if (lottery && lottery.endsAt > Date.now()) {
+    lottery.endsAt = nextSundayDraw();
+  }
+  return lottery;
 }
 
 export function getLottery(groupId) {
   const data = readEconomy();
   const group = data[groupId] || {};
   const lottery = group.lottery || { pot: 0, tickets: {}, endsAt: nextSundayDraw() };
-  return lottery;
+  return normalizeLotteryEndsAt(lottery);
 }
 
 export function buyLotteryTickets(groupId, userLid, quantity, name = "") {
@@ -415,7 +462,7 @@ export function buyLotteryTickets(groupId, userLid, quantity, name = "") {
   if (!data[groupId].lottery) {
     data[groupId].lottery = { pot: 0, tickets: {}, endsAt: nextSundayDraw() };
   }
-  const lottery = data[groupId].lottery;
+  const lottery = normalizeLotteryEndsAt(data[groupId].lottery);
   lottery.tickets[userLid] = (lottery.tickets[userLid] || 0) + quantity;
   lottery.pot += quantity * LOTTERY_TICKET_PRICE;
   writeEconomy(data);
@@ -427,7 +474,9 @@ export function buyLotteryTickets(groupId, userLid, quantity, name = "") {
 export function drawLotteryIfDue(groupId) {
   const data = readEconomy();
   const lottery = data[groupId]?.lottery;
-  if (!lottery || Date.now() < lottery.endsAt) return null;
+  if (!lottery) return null;
+  normalizeLotteryEndsAt(lottery);
+  if (Date.now() < lottery.endsAt) return null;
   const entries = Object.entries(lottery.tickets || {}).filter(([, n]) => n > 0);
   const totalTickets = entries.reduce((sum, [, n]) => sum + n, 0);
   if (!totalTickets || !lottery.pot) {
